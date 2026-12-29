@@ -1,69 +1,251 @@
-import Image from "next/image";
+"use client"
 
-export default function Home() {
+import Link from "next/link"
+import { useEffect, useState } from "react"
+import {
+  CalendarDots,
+  Car,
+  WashingMachine,
+  ChartBar,
+  FileText,
+  GearSix,
+  Receipt,
+  SprayBottle,
+  Gauge,
+  TrendDown,
+  UsersThree,
+  Clock,
+  ArrowUpRight,
+} from "@phosphor-icons/react"
+import { Sidebar } from "@/components/layout/sidebar"
+import { Header } from "@/components/layout/header"
+import {
+  dailyInterventions,
+  financialIndicators,
+  financialPeriods,
+  recentActivity,
+} from "@/features/dashboard/demo-data"
+
+const SHORTCUTS = [
+  { label: "Calendrier", href: "/calendrier", icon: CalendarDots },
+  { label: "Interventions", href: "/interventions", icon: WashingMachine },
+  { label: "Clients", href: "/clients", icon: UsersThree },
+  { label: "Véhicules", href: "/vehicules", icon: Car },
+  { label: "Prestations", href: "/prestations", icon: SprayBottle },
+  { label: "Devis", href: "/devis", icon: FileText },
+  { label: "Factures", href: "/factures", icon: Receipt },
+  { label: "Dépenses", href: "/depenses", icon: TrendDown },
+  { label: "Statistiques", href: "/statistiques", icon: ChartBar },
+  { label: "Paramètres", href: "/parametres", icon: GearSix },
+] as const
+
+const KPI_LIST = [
+  { label: "Chiffre d'affaires HT", value: financialIndicators.caHt, suffix: "€" },
+  { label: "Chiffre d'affaires TTC", value: financialIndicators.caTtc, suffix: "€" },
+  { label: "Encaissements", value: financialIndicators.encaissements, suffix: "€" },
+  { label: "Dépenses", value: financialIndicators.depenses, suffix: "€" },
+  { label: "Résultat estimé", value: financialIndicators.resultEstime, suffix: "€" },
+  { label: "Interventions", value: financialIndicators.interventions, suffix: "" },
+  { label: "Impayés", value: financialIndicators.impayes, suffix: "" },
+  { label: "Panier moyen", value: financialIndicators.panierMoyen, suffix: "€" },
+]
+
+function formatCurrency(value: number) {
+  return new Intl.NumberFormat("fr-FR", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  }).format(value)
+}
+
+function formatPeriod(value: number) {
+  return new Intl.NumberFormat("fr-FR").format(value)
+}
+
+export default function DashboardPage() {
+  const [period, setPeriod] = useState(financialPeriods[0].label)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
+  const [collapsed, setCollapsed] = useState(false)
+
+  useEffect(() => {
+    const handler = () => setSidebarOpen(true)
+    window.addEventListener("detailflow:open-nav", handler)
+    return () => window.removeEventListener("detailflow:open-nav", handler)
+  }, [])
+
+  const selected = financialPeriods.find((p) => p.label === period) ?? financialPeriods[0]
+  const maxValue = Math.max(...financialPeriods.map((p) => p.caTtc))
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
+    <div className="flex min-h-screen bg-zinc-50 text-zinc-900">
+      <Sidebar
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
+        collapsed={collapsed}
+        onToggleCollapse={() => setCollapsed((c) => !c)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <Header
+          title="Tableau de bord"
+          breadcrumb={[{ label: "Accueil", href: "/" }, { label: "Tableau de bord" }]}
+          primaryAction={{ label: "Nouvelle intervention", disabled: true }}
         />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+
+        <main className="flex-1 space-y-6 p-4 md:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-zinc-500">
+              Données de démonstration — aucune donnée réelle n&apos;est chargée.
+            </p>
+            <div className="flex items-center gap-1 rounded-md border border-zinc-200 bg-white p-1">
+              {financialPeriods.map((p) => (
+                <button
+                  key={p.label}
+                  type="button"
+                  onClick={() => setPeriod(p.label)}
+                  className={
+                    p.label === period
+                      ? "rounded bg-[#0f9488] px-2.5 py-1 text-xs font-medium text-white"
+                      : "rounded px-2.5 py-1 text-xs font-medium text-zinc-500 hover:bg-zinc-100"
+                  }
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <section aria-labelledby="kpi-heading">
+            <h2 id="kpi-heading" className="sr-only">
+              Indicateurs financiers
+            </h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+              {KPI_LIST.map((kpi) => (
+                <div
+                  key={kpi.label}
+                  className="rounded-lg border border-zinc-200 bg-white p-4"
+                >
+                  <p className="text-xs text-zinc-500">{kpi.label}</p>
+                  <p className="mt-1 text-lg font-semibold tabular-nums text-zinc-900">
+                    {kpi.suffix === "€"
+                      ? formatCurrency(kpi.value)
+                      : formatPeriod(kpi.value)}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section aria-labelledby="shortcuts-heading">
+            <h2 id="shortcuts-heading" className="mb-3 text-base font-semibold">
+              Accès rapides
+            </h2>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+              {SHORTCUTS.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="flex items-center gap-2 rounded-lg border border-zinc-200 bg-white px-3 py-3 text-sm font-medium text-zinc-700 hover:border-[#2dd4bf] hover:bg-[#f0fdfa]"
+                >
+                  <item.icon size={18} className="shrink-0 text-[#0f9488]" aria-hidden />
+                  <span className="truncate">{item.label}</span>
+                </Link>
+              ))}
+            </div>
+          </section>
+
+          <div className="grid gap-6 lg:grid-cols-2">
+            <section
+              aria-labelledby="today-heading"
+              className="rounded-lg border border-zinc-200 bg-white"
             >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
+              <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
+                <h2 id="today-heading" className="text-base font-semibold">
+                  Interventions du jour
+                </h2>
+                <Clock size={18} className="text-zinc-400" aria-hidden />
+              </div>
+              <ul className="divide-y divide-zinc-100">
+                {dailyInterventions.map((item) => (
+                  <li key={item.id} className="flex items-center gap-3 px-4 py-3">
+                    <span
+                      className={
+                        item.statut === "terminée"
+                          ? "size-2 shrink-0 rounded-full bg-emerald-500"
+                          : item.statut === "en-cours"
+                            ? "size-2 shrink-0 rounded-full bg-amber-500"
+                            : "size-2 shrink-0 rounded-full bg-rose-400"
+                      }
+                      aria-hidden
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-medium">{item.client}</p>
+                      <p className="truncate text-xs text-zinc-500">
+                        {item.vehicule} · {item.prestation}
+                      </p>
+                    </div>
+                    <div className="text-right text-xs">
+                      <p className="font-medium tabular-nums">{formatCurrency(item.cout)}</p>
+                      <p className="text-zinc-400">{item.statut}</p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </section>
+
+            <section
+              aria-labelledby="activity-heading"
+              className="rounded-lg border border-zinc-200 bg-white"
             >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+              <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3">
+                <h2 id="activity-heading" className="text-base font-semibold">
+                  Activité récente
+                </h2>
+                <ArrowUpRight size={18} className="text-zinc-400" aria-hidden />
+              </div>
+              <ul className="divide-y divide-zinc-100">
+                {recentActivity.map((item) => (
+                  <li key={item.id} className="px-4 py-3">
+                    <p className="text-sm font-medium">{item.titre}</p>
+                    <p className="truncate text-xs text-zinc-500">{item.description}</p>
+                    <p className="mt-1 text-[11px] text-zinc-400">{item.timestamp}</p>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+
+          <section
+            aria-labelledby="evolution-heading"
+            className="rounded-lg border border-zinc-200 bg-white p-4"
           >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+            <div className="mb-4 flex items-center justify-between">
+              <h2 id="evolution-heading" className="text-base font-semibold">
+                Évolution financière — {selected.label}
+              </h2>
+              <Gauge size={18} className="text-[#0f9488]" aria-hidden />
+            </div>
+            <ul className="space-y-3">
+              {financialPeriods.map((p) => (
+                <li key={p.label} className="space-y-1">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-zinc-600">{p.label}</span>
+                    <span className="font-medium tabular-nums">
+                      {formatCurrency(p.caTtc)}
+                    </span>
+                  </div>
+                  <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100">
+                    <div
+                      className="h-full rounded-full bg-[#0f9488]"
+                      style={{ width: `${Math.round((p.caTtc / maxValue) * 100)}%` }}
+                    />
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </main>
+      </div>
     </div>
-  );
+  )
 }
