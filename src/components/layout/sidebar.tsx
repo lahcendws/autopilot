@@ -25,6 +25,7 @@ import {
   SignOut,
 } from "@phosphor-icons/react"
 import { cn } from "@/lib/utils"
+import { signOut } from "@/app/_actions/sign-out"
 
 export const NAV_ITEMS = [
   { label: "Tableau de bord", href: "/", icon: SquaresFour },
@@ -152,6 +153,10 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
               "flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm text-zinc-400 hover:bg-white/5 hover:text-white transition-colors",
               collapsed && "justify-center px-0"
             )}
+            onClick={async () => {
+              await signOut()
+              window.location.href = "/"
+            }}
           >
             <SignOut size={18} className="shrink-0 text-zinc-500" />
             {!collapsed && <span>Se déconnecter</span>}

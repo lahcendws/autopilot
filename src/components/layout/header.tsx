@@ -1,10 +1,11 @@
 "use client"
 
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { MagnifyingGlass, Bell, Plus, CaretRight } from "@phosphor-icons/react"
 import { Button } from "@/components/ui/button"
 import { MobileNavToggle } from "@/components/layout/sidebar"
 import { cn } from "cn"
+import { createClient } from "@/lib/supabase/client"
 
 export interface HeaderProps {
   title: string
@@ -18,6 +19,26 @@ export interface HeaderProps {
 
 export function Header({ title, breadcrumb, primaryAction }: HeaderProps) {
   const [query, setQuery] = useState("")
+  const [userEmail, setUserEmail] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let mounted = true
+    async function loadSession() {
+      try {
+        const supabase = createClient()
+        const { data: { session } } = await supabase.auth.getSession()
+        if (mounted) {
+          setUserEmail(session?.user?.email ?? null)
+          setLoading(false)
+        }
+      } catch {
+        if (mounted) setLoading(false)
+      }
+    }
+    loadSession()
+    return () => { mounted = false }
+  }, [])
 
   return (
     <header className="sticky top-0 z-30 flex h-16 shrink-0 items-center gap-3 border-b border-zinc-200 bg-white px-4 md:px-6">
@@ -73,6 +94,14 @@ export function Header({ title, breadcrumb, primaryAction }: HeaderProps) {
           3
         </span>
       </button>
+
+      {!loading && userEmail && (
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex flex-col items-end gap-0.5">
+            <span className="text-xs font-medium text-zinc-900">{userEmail}</span>
+          </div>
+        </div>
+      )}
 
       {primaryAction && (
         <Button

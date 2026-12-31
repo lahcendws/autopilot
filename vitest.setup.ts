@@ -1,1 +1,1 @@
-// Vitest setup. Pas de matchers DOM nécessaires pour les tests de logique pure.
+// Vitest setup. Assertions standards utilisées (pas de jest-dom).

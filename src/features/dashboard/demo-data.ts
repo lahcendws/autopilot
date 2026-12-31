@@ -50,13 +50,15 @@ export interface FinancialPeriod {
 
 export const financialIndicators: FinancialIndicators = {
   caHt: 45230,
-  caTtc: 52014,
+  // caTtc = caHt × (1 + TVA 20%) = 45230 × 1.2 = 54276
+  caTtc: 54276,
   encaissements: 38950,
   depenses: 12450,
   // resultEstime = caHt − depenses = 45230 − 12450 = 32780
   resultEstime: 32780,
   interventions: 142,
-  impayes: 8,
+  // impayes = caHt − encaissements = 45230 − 38950 = 6280
+  impayes: 6280,
   // panierMoyen = caHt / interventions = 45230 / 142 ≈ 318.5
   panierMoyen: 318.5,
 }
@@ -132,9 +134,10 @@ export const recentActivity: RecentActivity[] = [
 ]
 
 export const financialPeriods: FinancialPeriod[] = [
-  { label: "Ce mois-ci", caHt: 45230, caTtc: 52014 },
-  { label: "Mois dernier", caHt: 38950, caTtc: 44832 },
-  { label: "Trimestre dernier", caHt: 112340, caTtc: 129191 },
+  // caTtc = caHt × 1.2 (TVA 20%)
+  { label: "Ce mois-ci", caHt: 45230, caTtc: 54276 },
+  { label: "Mois dernier", caHt: 38950, caTtc: 46740 },
+  { label: "Trimestre dernier", caHt: 112340, caTtc: 134808 },
 ]
 
 export const shortcutLinks = [
