@@ -24,6 +24,9 @@
 .DS_Store
 *.pem
 
+# screens (gros fichiers non versionnés)
+/screen/
+
 # debug
 npm-debug.log*
 yarn-debug.log*
