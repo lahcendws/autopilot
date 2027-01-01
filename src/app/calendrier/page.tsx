@@ -43,6 +43,8 @@ interface DatabaseUser {
   id: string
   full_name: string | null
   email: string | null
+  role: string | null
+  company_id: string | null
 }
 
 interface AppointmentForm {
@@ -51,8 +53,11 @@ interface AppointmentForm {
   type: AppointmentType
   title: string
   description: string
-  start_at: string
-  end_at: string
+  location_text: string
+  start_date: string
+  start_time: string
+  end_date: string
+  end_time: string
   status: AppointmentStatus
   assigned_to: string
 }
@@ -63,8 +68,11 @@ const EMPTY_FORM: AppointmentForm = {
   type: "nettoyage",
   title: "",
   description: "",
-  start_at: "",
-  end_at: "",
+  location_text: "",
+  start_date: "",
+  start_time: "",
+  end_date: "",
+  end_time: "",
   status: "planifie",
   assigned_to: "",
 }
@@ -104,6 +112,9 @@ export default function CalendrierPage() {
   const [companies, setCompanies] = useState<{ id: string; name: string | null }[]>([])
   const [showForm, setShowForm] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [dataLoaded, setDataLoaded] = useState(false)
+  const [dataError, setDataError] = useState<string | null>(null)
+  const [userRole, setUserRole] = useState<string | null>(null)
   const [form, setForm] = useState<AppointmentForm>(EMPTY_FORM)
   const [viewDate, setViewDate] = useState(() => {
     const now = new Date()
@@ -121,7 +132,7 @@ export default function CalendrierPage() {
 
       const [companiesResult, usersResult] = await Promise.all([
         supabase.from("companies").select("id, name"),
-        supabase.from("users").select("id, full_name, email"),
+        supabase.from("users").select("id, full_name, email, role, company_id"),
       ])
 
       if (companiesResult.error) {
@@ -136,7 +147,39 @@ export default function CalendrierPage() {
       if (!mounted) return
 
       if (companiesResult.data) setCompanies(companiesResult.data)
-      if (usersResult.data) setUsers(usersResult.data)
+      if (usersResult.data) {
+        setUsers(usersResult.data)
+        const sessionEmail = session?.user?.email
+        const user = usersResult.data.find((u) => u.email?.toLowerCase() === sessionEmail?.toLowerCase())
+        if (user) {
+          setUserRole(user.role)
+          const userCompanyId = user.company_id
+          if (user.role === 'owner') {
+            if (companiesResult.data?.length) {
+              setSelectedCompany(companiesResult.data[0].id)
+              setDataLoaded(true)
+            }
+          } else if (userCompanyId) {
+            setSelectedCompany(userCompanyId)
+            setDataLoaded(true)
+          } else {
+            setDataError("Aucune compagnie assignée à votre compte")
+            toast({ title: "Erreur", description: "Votre compte n'est associé à aucune compagnie", variant: "error" })
+          }
+        } else if (sessionEmail) {
+          setDataError("Utilisateur non trouvé dans public.users - sélection manuelle requise")
+          toast({ title: "Attention", description: "Compte non trouvé dans public.users - sélectionnez une compagnie manuellement", variant: "warning" })
+          console.error("User not found in public.users. Session email:", sessionEmail, "DB emails:", usersResult.data?.map(u => u.email))
+          if (companiesResult.data?.length && !selectedCompany) {
+            setSelectedCompany(companiesResult.data[0].id)
+            setDataLoaded(true)
+          }
+        }
+      } else {
+        setDataError("Impossible de charger les utilisateurs")
+        toast({ title: "Erreur", description: "Impossible de charger les informations utilisateur", variant: "error" })
+        console.error("usersResult.data is undefined", usersResult)
+      }
 
       const [clientsResult, vehiclesResult, appointmentsResult] = await Promise.all([
         supabase.from("clients").select("id, first_name, last_name, company_name, email"),
@@ -163,7 +206,18 @@ export default function CalendrierPage() {
         if (appointmentsResult.data) setAppointments(appointmentsResult.data)
 
         if (companiesResult.data?.length) {
-          setSelectedCompany(companiesResult.data[0].id)
+          if (userRole !== 'owner' && selectedCompany) {
+            // Keep the auto-selected company for non-owners
+          } else if (!selectedCompany) {
+            setSelectedCompany(companiesResult.data[0].id)
+          }
+        } else if (companiesResult.data?.length === 0 && !companiesResult.error) {
+          setDataError("Aucune compagnie trouvée dans la base de données")
+          toast({ title: "Erreur", description: "Aucune compagnie configurée - exécutez supabase db reset", variant: "error" })
+          setDataLoaded(true)
+        }
+        if (selectedCompany) {
+          setDataLoaded(true)
         }
       }
     }
@@ -215,6 +269,11 @@ export default function CalendrierPage() {
   const updateField = <K extends keyof AppointmentForm>(key: K, value: AppointmentForm[K]) =>
     setForm((prev) => ({ ...prev, [key]: value }))
 
+  const combineDateTime = (dateStr: string, timeStr: string) => {
+    if (!dateStr || !timeStr) return ""
+    return new Date(`${dateStr}T${timeStr}:00`).toISOString()
+  }
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (saving) return
@@ -223,20 +282,21 @@ export default function CalendrierPage() {
       toast({ title: "Client requis", description: "Sélectionnez un client", variant: "error" })
       return
     }
+    if (!selectedCompany) {
+      toast({ title: "Compagnie requis", description: "Sélectionnez une compagnie", variant: "error" })
+      return
+    }
     if (!form.title.trim()) {
       toast({ title: "Titre requis", description: "Le titre du rendez-vous est obligatoire", variant: "error" })
       return
     }
-    if (!form.start_at) {
-      toast({ title: "Date requise", description: "La date de début est obligatoire", variant: "error" })
+    if (!form.start_date || !form.start_time) {
+      toast({ title: "Date requise", description: "La date et l'heure de début sont obligatoires", variant: "error" })
       return
     }
 
-    const start_at = new Date(form.start_at)
-    if (Number.isNaN(start_at.getTime())) {
-      toast({ title: "Date invalide", description: "La date de début n'est pas valide", variant: "error" })
-      return
-    }
+    const start_at = combineDateTime(form.start_date, form.start_time)
+    const end_at = form.end_date && form.end_time ? combineDateTime(form.end_date, form.end_time) : null
 
     const payload = {
       company_id: selectedCompany,
@@ -245,8 +305,9 @@ export default function CalendrierPage() {
       type: form.type,
       title: form.title.trim(),
       description: form.description.trim() || null,
-      start_at: start_at.toISOString(),
-      end_at: form.end_at ? new Date(form.end_at).toISOString() : null,
+      location_text: form.location_text.trim() || null,
+      start_at,
+      end_at,
       status: form.status,
       assigned_to: form.assigned_to || null,
     }
@@ -256,7 +317,8 @@ export default function CalendrierPage() {
     setSaving(false)
 
     if (error) {
-      toast({ title: "Enregistrement impossible", description: error.message, variant: "error" })
+      const errorMessage = error.message || error.description || "Erreur inconnue lors de l'enregistrement"
+      toast({ title: "Enregistrement impossible", description: errorMessage, variant: "error" })
       console.error("Erreur insert appointment:", error)
       return
     }
@@ -371,7 +433,76 @@ export default function CalendrierPage() {
             <form onSubmit={handleSave}>
               <CardContent className="space-y-4">
                 <div className="grid gap-4 sm:grid-cols-2">
+                  {/* Type - matching Qlyo's combobox at top */}
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="a-type">Type</Label>
+                    <select
+                      id="a-type"
+                      value={form.type}
+                      onChange={(e) => updateField("type", e.target.value as AppointmentType)}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                    >
+                      <option value="entretien">Entretien</option>
+                      <option value="nettoyage">Nettoyage</option>
+                      <option value="inspection">Inspection</option>
+                      <option value="autre">Autre</option>
+                    </select>
+                  </div>
+                  {/* Titre */}
+                  <div className="space-y-1 sm:col-span-2">
+                    <Label htmlFor="a-title">Titre*</Label>
+                    <Input
+                      id="a-title"
+                      value={form.title}
+                      onChange={(e) => updateField("title", e.target.value)}
+                      placeholder="Nettoyage complet"
+                      required
+                    />
+                  </div>
+                  {/* Date début */}
                   <div className="space-y-1">
+                    <Label htmlFor="a-start-date">Date de début</Label>
+                    <Input
+                      id="a-start-date"
+                      type="date"
+                      value={form.start_date}
+                      onChange={(e) => updateField("start_date", e.target.value)}
+                      required
+                    />
+                  </div>
+                  {/* Heure début */}
+                  <div className="space-y-1">
+                    <Label htmlFor="a-start-time">Heure de début</Label>
+                    <Input
+                      id="a-start-time"
+                      type="time"
+                      value={form.start_time}
+                      onChange={(e) => updateField("start_time", e.target.value)}
+                      required
+                    />
+                  </div>
+                  {/* Date fin */}
+                  <div className="space-y-1">
+                    <Label htmlFor="a-end-date">Date de fin</Label>
+                    <Input
+                      id="a-end-date"
+                      type="date"
+                      value={form.end_date}
+                      onChange={(e) => updateField("end_date", e.target.value)}
+                    />
+                  </div>
+                  {/* Heure fin */}
+                  <div className="space-y-1">
+                    <Label htmlFor="a-end-time">Heure de fin</Label>
+                    <Input
+                      id="a-end-time"
+                      type="time"
+                      value={form.end_time}
+                      onChange={(e) => updateField("end_time", e.target.value)}
+                    />
+                  </div>
+                  {/* Client - matching Qlyo's "Rechercher un client…" */}
+                  <div className="space-y-1 sm:col-span-2">
                     <Label htmlFor="a-client">Client</Label>
                     <select
                       id="a-client"
@@ -383,7 +514,7 @@ export default function CalendrierPage() {
                       className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
                       required
                     >
-                      <option value="">Sélectionner un client</option>
+                      <option value="">Rechercher un client…</option>
                       {clientsForCompany.map((c) => (
                         <option key={c.id} value={c.id}>
                           {clientLabel(c.id)}
@@ -391,6 +522,7 @@ export default function CalendrierPage() {
                       ))}
                     </select>
                   </div>
+                  {/* Véhicule */}
                   <div className="space-y-1">
                     <Label htmlFor="a-vehicle">Véhicule</Label>
                     <select
@@ -407,20 +539,7 @@ export default function CalendrierPage() {
                       ))}
                     </select>
                   </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="a-type">Type</Label>
-                    <select
-                      id="a-type"
-                      value={form.type}
-                      onChange={(e) => updateField("type", e.target.value as AppointmentType)}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                    >
-                      <option value="entretien">Entretien</option>
-                      <option value="nettoyage">Nettoyage</option>
-                      <option value="inspection">Inspection</option>
-                      <option value="autre">Autre</option>
-                    </select>
-                  </div>
+                  {/* Technicien */}
                   <div className="space-y-1">
                     <Label htmlFor="a-assigned">Technicien</Label>
                     <select
@@ -437,45 +556,28 @@ export default function CalendrierPage() {
                       ))}
                     </select>
                   </div>
+                  {/* Lieu - matching Qlyo's Lieu field */}
                   <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-title">Titre</Label>
+                    <Label htmlFor="a-location">Lieu</Label>
                     <Input
-                      id="a-title"
-                      value={form.title}
-                      onChange={(e) => updateField("title", e.target.value)}
-                      placeholder="Nettoyage complet"
-                      required
+                      id="a-location"
+                      value={form.location_text}
+                      onChange={(e) => updateField("location_text", e.target.value)}
+                      placeholder="Adresse du client"
                     />
                   </div>
+                  {/* Note - matching Qlyo's Note field */}
                   <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-desc">Description</Label>
+                    <Label htmlFor="a-note">Note</Label>
                     <Input
-                      id="a-desc"
+                      id="a-note"
                       value={form.description}
                       onChange={(e) => updateField("description", e.target.value)}
-                      placeholder="Description facultative"
+                      placeholder="Note facultative"
                     />
                   </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="a-start">Début</Label>
-                    <Input
-                      id="a-start"
-                      type="datetime-local"
-                      value={form.start_at}
-                      onChange={(e) => updateField("start_at", e.target.value)}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-1">
-                    <Label htmlFor="a-end">Fin</Label>
-                    <Input
-                      id="a-end"
-                      type="datetime-local"
-                      value={form.end_at}
-                      onChange={(e) => updateField("end_at", e.target.value)}
-                    />
-                  </div>
-                  <div className="space-y-1">
+                  {/* Statut */}
+                  <div className="space-y-1 sm:col-span-2">
                     <Label htmlFor="a-status">Statut</Label>
                     <select
                       id="a-status"
@@ -493,10 +595,10 @@ export default function CalendrierPage() {
               </CardContent>
               <CardFooter className="justify-end gap-2">
                 <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
-                  Annuler
+                  Fermer
                 </Button>
                 <Button type="submit" disabled={saving}>
-                  {saving ? "Enregistrement…" : "Ajouter au planning"}
+                  {saving ? "Enregistrement…" : "Enregistrer"}
                 </Button>
               </CardFooter>
             </form>
@@ -527,9 +629,7 @@ export default function CalendrierPage() {
                 return (
                   <div
                     key={day}
-                    className={`min-w-[120px] bg-white px-2 py-2 ${
-                      isToday ? "ring-2 ring-inset ring-zinc-900" : ""
-                    }`}
+                    className={`min-w-[120px] bg-white px-2 py-2 ${isToday ? "ring-2 ring-inset ring-zinc-900" : ""}`}
                   >
                     <div className="text-xs text-zinc-500">{day}</div>
                     <div className="mt-1 space-y-1">
@@ -614,9 +714,7 @@ export default function CalendrierPage() {
                           </td>
                           <td className="py-3 pr-4">
                             <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${
-                                STATUS_BADGE[appointment.status ?? "planifie"]
-                              }`}
+                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[appointment.status ?? "planifie"]}`}
                             >
                               {appointment.status ? STATUS_LABEL[appointment.status] : "-"}
                             </span>
@@ -652,4 +750,3 @@ export default function CalendrierPage() {
       </div>
     </AppShell>
   )
-}
