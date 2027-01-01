@@ -5,8 +5,8 @@ import { useToast } from "@/components/ui/toast"
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Card, CardHeader, CardContent, CardTitle, CardFooter } from "@/components/ui/card"
 import { Label } from "@/components/ui/label"
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { AppShell } from "@/components/layout/app-shell"
 
 type AppointmentStatus = "planifie" | "en_cours" | "termine" | "annule"
@@ -274,6 +274,11 @@ export default function CalendrierPage() {
     return new Date(`${dateStr}T${timeStr}:00`).toISOString()
   }
 
+  const preFillDate = (dateStr: string) => {
+    setForm((prev) => ({ ...prev, start_date: dateStr, end_date: dateStr }))
+    setShowForm(true)
+  }
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault()
     if (saving) return
@@ -374,9 +379,188 @@ export default function CalendrierPage() {
             <Button type="button" variant="outline" size="sm">
               .ics
             </Button>
-            <Button type="button" variant="outline" size="sm" onClick={() => setShowForm((v) => !v)}>
-              Rendez-vous
-            </Button>
+            <Dialog>
+              <DialogTrigger asChild>
+                <Button type="button" variant="outline" size="sm">
+                  Rendez-vous
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="sm:max-w-[500px]">
+                <DialogHeader>
+                  <DialogTitle>Nouveau rendez-vous</DialogTitle>
+                </DialogHeader>
+                <form onSubmit={handleSave} className="space-y-4">
+                  {/* Type - matching Qlyo's first field */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-type">Type</Label>
+                    <select
+                      id="a-type"
+                      value={form.type}
+                      onChange={(e) => updateField("type", e.target.value as AppointmentType)}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                    >
+                      <option value="entretien">Entretien</option>
+                      <option value="nettoyage">Nettoyage</option>
+                      <option value="inspection">Inspection</option>
+                      <option value="autre">Autre</option>
+                    </select>
+                  </div>
+                  {/* Titre* - required */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-title">Titre*</Label>
+                    <Input
+                      id="a-title"
+                      value={form.title}
+                      onChange={(e) => updateField("title", e.target.value)}
+                      placeholder="Nettoyage complet"
+                      required
+                    />
+                  </div>
+                  {/* Date début + Heure début */}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="a-start-date">Date de début</Label>
+                      <Input
+                        id="a-start-date"
+                        type="date"
+                        value={form.start_date}
+                        onChange={(e) => updateField("start_date", e.target.value)}
+                        required
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="a-start-time">Heure de début</Label>
+                      <Input
+                        id="a-start-time"
+                        type="time"
+                        value={form.start_time}
+                        onChange={(e) => updateField("start_time", e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+                  {/* Date fin + Heure fin */}
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="a-end-date">Date de fin</Label>
+                      <Input
+                        id="a-end-date"
+                        type="date"
+                        value={form.end_date}
+                        onChange={(e) => updateField("end_date", e.target.value)}
+                      />
+                    </div>
+                    <div className="space-y-1.5">
+                      <Label htmlFor="a-end-time">Heure de fin</Label>
+                      <Input
+                        id="a-end-time"
+                        type="time"
+                        value={form.end_time}
+                        onChange={(e) => updateField("end_time", e.target.value)}
+                      />
+                    </div>
+                  </div>
+                  {/* Client - Rechercher un client… */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-client">Client</Label>
+                    <select
+                      id="a-client"
+                      value={form.client_id}
+                      onChange={(e) => {
+                        updateField("client_id", e.target.value)
+                        updateField("vehicle_id", "")
+                      }}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                      required
+                    >
+                      <option value="">Rechercher un client…</option>
+                      {clientsForCompany.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {clientLabel(c.id)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Véhicule */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-vehicle">Véhicule</Label>
+                    <select
+                      id="a-vehicle"
+                      value={form.vehicle_id}
+                      onChange={(e) => updateField("vehicle_id", e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                    >
+                      <option value="">Aucun</option>
+                      {vehiclesForClient.map((v) => (
+                        <option key={v.id} value={v.id}>
+                          {v.plate || v.id.substring(0, 8)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Technicien */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-assigned">Technicien</Label>
+                    <select
+                      id="a-assigned"
+                      value={form.assigned_to}
+                      onChange={(e) => updateField("assigned_to", e.target.value)}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                    >
+                      <option value="">Non assigné</option>
+                      {users.map((u) => (
+                        <option key={u.id} value={u.id}>
+                          {u.full_name || u.email || u.id.substring(0, 8)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  {/* Lieu */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-location">Lieu</Label>
+                    <Input
+                      id="a-location"
+                      value={form.location_text}
+                      onChange={(e) => updateField("location_text", e.target.value)}
+                      placeholder="Adresse du client"
+                    />
+                  </div>
+                  {/* Note */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-note">Note</Label>
+                    <Input
+                      id="a-note"
+                      value={form.description}
+                      onChange={(e) => updateField("description", e.target.value)}
+                      placeholder="Note facultative"
+                    />
+                  </div>
+                  {/* Statut */}
+                  <div className="space-y-1.5">
+                    <Label htmlFor="a-status">Statut</Label>
+                    <select
+                      id="a-status"
+                      value={form.status}
+                      onChange={(e) => updateField("status", e.target.value as AppointmentStatus)}
+                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
+                    >
+                      <option value="planifie">Planifié</option>
+                      <option value="en_cours">En cours</option>
+                      <option value="termine">Terminé</option>
+                      <option value="annule">Annulé</option>
+                    </select>
+                  </div>
+                  <div className="flex justify-end gap-2 pt-4">
+                    <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
+                      Fermer
+                    </Button>
+                    <Button type="submit" disabled={saving}>
+                      {saving ? "Enregistrement…" : "Enregistrer"}
+                    </Button>
+                  </div>
+                </form>
+              </DialogContent>
+            </Dialog>
             <Button
               type="button"
               variant="outline"
@@ -425,323 +609,140 @@ export default function CalendrierPage() {
           </select>
         </div>
 
-        {showForm && (
-          <Card>
-            <CardHeader>
-              <CardTitle>Nouveau rendez-vous</CardTitle>
-            </CardHeader>
-            <form onSubmit={handleSave}>
-              <CardContent className="space-y-4">
-                <div className="grid gap-4 sm:grid-cols-2">
-                  {/* Type - matching Qlyo's combobox at top */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-type">Type</Label>
-                    <select
-                      id="a-type"
-                      value={form.type}
-                      onChange={(e) => updateField("type", e.target.value as AppointmentType)}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                    >
-                      <option value="entretien">Entretien</option>
-                      <option value="nettoyage">Nettoyage</option>
-                      <option value="inspection">Inspection</option>
-                      <option value="autre">Autre</option>
-                    </select>
-                  </div>
-                  {/* Titre */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-title">Titre*</Label>
-                    <Input
-                      id="a-title"
-                      value={form.title}
-                      onChange={(e) => updateField("title", e.target.value)}
-                      placeholder="Nettoyage complet"
-                      required
-                    />
-                  </div>
-                  {/* Date début */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-start-date">Date de début</Label>
-                    <Input
-                      id="a-start-date"
-                      type="date"
-                      value={form.start_date}
-                      onChange={(e) => updateField("start_date", e.target.value)}
-                      required
-                    />
-                  </div>
-                  {/* Heure début */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-start-time">Heure de début</Label>
-                    <Input
-                      id="a-start-time"
-                      type="time"
-                      value={form.start_time}
-                      onChange={(e) => updateField("start_time", e.target.value)}
-                      required
-                    />
-                  </div>
-                  {/* Date fin */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-end-date">Date de fin</Label>
-                    <Input
-                      id="a-end-date"
-                      type="date"
-                      value={form.end_date}
-                      onChange={(e) => updateField("end_date", e.target.value)}
-                    />
-                  </div>
-                  {/* Heure fin */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-end-time">Heure de fin</Label>
-                    <Input
-                      id="a-end-time"
-                      type="time"
-                      value={form.end_time}
-                      onChange={(e) => updateField("end_time", e.target.value)}
-                    />
-                  </div>
-                  {/* Client - matching Qlyo's "Rechercher un client…" */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-client">Client</Label>
-                    <select
-                      id="a-client"
-                      value={form.client_id}
-                      onChange={(e) => {
-                        updateField("client_id", e.target.value)
-                        updateField("vehicle_id", "")
-                      }}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                      required
-                    >
-                      <option value="">Rechercher un client…</option>
-                      {clientsForCompany.map((c) => (
-                        <option key={c.id} value={c.id}>
-                          {clientLabel(c.id)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {/* Véhicule */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-vehicle">Véhicule</Label>
-                    <select
-                      id="a-vehicle"
-                      value={form.vehicle_id}
-                      onChange={(e) => updateField("vehicle_id", e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                    >
-                      <option value="">Aucun</option>
-                      {vehiclesForClient.map((v) => (
-                        <option key={v.id} value={v.id}>
-                          {v.plate || v.id.substring(0, 8)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {/* Technicien */}
-                  <div className="space-y-1">
-                    <Label htmlFor="a-assigned">Technicien</Label>
-                    <select
-                      id="a-assigned"
-                      value={form.assigned_to}
-                      onChange={(e) => updateField("assigned_to", e.target.value)}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                    >
-                      <option value="">Non assigné</option>
-                      {users.map((u) => (
-                        <option key={u.id} value={u.id}>
-                          {u.full_name || u.email || u.id.substring(0, 8)}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  {/* Lieu - matching Qlyo's Lieu field */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-location">Lieu</Label>
-                    <Input
-                      id="a-location"
-                      value={form.location_text}
-                      onChange={(e) => updateField("location_text", e.target.value)}
-                      placeholder="Adresse du client"
-                    />
-                  </div>
-                  {/* Note - matching Qlyo's Note field */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-note">Note</Label>
-                    <Input
-                      id="a-note"
-                      value={form.description}
-                      onChange={(e) => updateField("description", e.target.value)}
-                      placeholder="Note facultative"
-                    />
-                  </div>
-                  {/* Statut */}
-                  <div className="space-y-1 sm:col-span-2">
-                    <Label htmlFor="a-status">Statut</Label>
-                    <select
-                      id="a-status"
-                      value={form.status}
-                      onChange={(e) => updateField("status", e.target.value as AppointmentStatus)}
-                      className="flex h-10 w-full rounded-md border border-zinc-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-zinc-500 focus:ring-offset-2"
-                    >
-                      <option value="planifie">Planifié</option>
-                      <option value="en_cours">En cours</option>
-                      <option value="termine">Terminé</option>
-                      <option value="annule">Annulé</option>
-                    </select>
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="justify-end gap-2">
-                <Button type="button" variant="outline" onClick={() => setShowForm(false)}>
-                  Fermer
-                </Button>
-                <Button type="submit" disabled={saving}>
-                  {saving ? "Enregistrement…" : "Enregistrer"}
-                </Button>
-              </CardFooter>
-            </form>
-          </Card>
-        )}
-
-        <Card>
-          <CardContent className="p-0">
-            <div className="grid grid-cols-7 gap-px overflow-x-auto bg-zinc-200">
-              {WEEKDAYS.map((day) => (
+        <div className="bg-zinc-50 p-4 rounded-lg border border-zinc-200">
+          <div className="grid grid-cols-7 gap-px overflow-x-auto bg-zinc-200">
+            {WEEKDAYS.map((day) => (
+              <div
+                key={day}
+                className="min-w-[120px] bg-zinc-50 px-2 py-1 text-center text-xs font-medium text-zinc-500"
+              >
+                {day}
+              </div>
+            ))}
+            {Array.from({ length: monthStartOffset }, (_, i) => (
+              <div key={`empty-${i}`} className="min-w-[120px] bg-white px-2 py-2" />
+            ))}
+            {Array.from({ length: daysInMonth }, (_, i) => {
+              const day = i + 1
+              const dayAppointments = appointmentsOn(day)
+              const isToday =
+                day === todayStart.getDate() &&
+                viewDate.getMonth() === todayStart.getMonth() &&
+                viewDate.getFullYear() === todayStart.getFullYear()
+              const dateStr = `${viewDate.getFullYear()}-${String(viewDate.getMonth() + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`
+              return (
                 <div
                   key={day}
-                  className="min-w-[120px] bg-zinc-50 px-2 py-1 text-center text-xs font-medium text-zinc-500"
+                  className={`min-w-[120px] bg-white px-2 py-2 cursor-pointer hover:bg-zinc-100 ${isToday ? "ring-2 ring-inset ring-zinc-900" : ""}`}
+                  onClick={() => preFillDate(dateStr)}
                 >
-                  {day}
-                </div>
-              ))}
-              {Array.from({ length: monthStartOffset }, (_, i) => (
-                <div key={`empty-${i}`} className="min-w-[120px] bg-white px-2 py-2" />
-              ))}
-              {Array.from({ length: daysInMonth }, (_, i) => {
-                const day = i + 1
-                const dayAppointments = appointmentsOn(day)
-                const isToday =
-                  day === todayStart.getDate() &&
-                  viewDate.getMonth() === todayStart.getMonth() &&
-                  viewDate.getFullYear() === todayStart.getFullYear()
-                return (
-                  <div
-                    key={day}
-                    className={`min-w-[120px] bg-white px-2 py-2 ${isToday ? "ring-2 ring-inset ring-zinc-900" : ""}`}
-                  >
-                    <div className="text-xs text-zinc-500">{day}</div>
-                    <div className="mt-1 space-y-1">
-                      {dayAppointments.slice(0, 3).map((appointment) => (
-                        <button
-                          key={appointment.id}
-                          type="button"
-                          onClick={() =>
-                            updateStatus(
-                              appointment,
-                              appointment.status === "termine" ? "planifie" : "termine"
-                            )
-                          }
-                          className="block w-full truncate rounded bg-zinc-100 px-1 py-0.5 text-left text-[11px] text-zinc-700 hover:bg-zinc-200"
-                          title={`${appointment.title} — ${clientLabel(appointment.client_id)}`}
-                        >
-                          {appointment.title}
-                        </button>
-                      ))}
-                      {dayAppointments.length > 3 && (
-                        <div className="text-[11px] text-zinc-400">
-                          +{dayAppointments.length - 3} autre
-                          {dayAppointments.length - 3 > 1 ? "s" : ""}
-                        </div>
-                      )}
-                    </div>
+                  <div className="text-xs text-zinc-500 font-medium">{day}</div>
+                  <div className="mt-1 space-y-1">
+                    {dayAppointments.slice(0, 3).map((appointment) => (
+                      <button
+                        key={appointment.id}
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation()
+                          updateStatus(
+                            appointment,
+                            appointment.status === "termine" ? "planifie" : "termine"
+                          )
+                        }}
+                        className="block w-full truncate rounded bg-zinc-100 px-1 py-0.5 text-left text-[11px] text-zinc-700 hover:bg-zinc-200"
+                        title={`${appointment.title} — ${clientLabel(appointment.client_id)}`}
+                      >
+                        {appointment.title}
+                      </button>
+                    ))}
+                    {dayAppointments.length > 3 && (
+                      <div className="text-[11px] text-zinc-400">
+                        +{dayAppointments.length - 3} autre
+                        {dayAppointments.length - 3 > 1 ? "s" : ""}
+                      </div>
+                    )}
                   </div>
-                )
-              })}
-            </div>
-          </CardContent>
-        </Card>
+                </div>
+              )
+            })}
+          </div>
+        </div>
 
-        <Card>
-          <CardHeader>
-            <CardTitle>Rendez-vous du mois</CardTitle>
-          </CardHeader>
-          <CardContent>
-            {filteredAppointments.length === 0 ? (
-              <p className="text-sm text-zinc-500">Aucun rendez-vous.</p>
-            ) : (
-              <div className="overflow-x-auto">
-                <table className="w-full text-sm">
-                  <thead>
-                    <tr className="border-b border-zinc-200 text-left text-zinc-500">
-                      <th className="py-3 pr-4 font-medium">Date</th>
-                      <th className="py-3 pr-4 font-medium">Titre</th>
-                      <th className="py-3 pr-4 font-medium">Client</th>
-                      <th className="py-3 pr-4 font-medium">Type</th>
-                      <th className="py-3 pr-4 font-medium">Technicien</th>
-                      <th className="py-3 pr-4 font-medium">Statut</th>
-                      <th className="py-3 font-medium">Actions</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {[...filteredAppointments]
-                      .sort((a, b) => a.start_at.localeCompare(b.start_at))
-                      .map((appointment) => (
-                        <tr
-                          key={appointment.id}
-                          className="border-b border-zinc-100 last:border-0"
-                        >
-                          <td className="py-3 pr-4 text-zinc-500">
-                            {new Date(appointment.start_at).toLocaleString("fr-FR", {
-                              day: "2-digit",
-                              month: "2-digit",
-                              hour: "2-digit",
-                              minute: "2-digit",
-                            })}
-                          </td>
-                          <td className="py-3 pr-4 font-medium text-zinc-900">
-                            {appointment.title}
-                          </td>
-                          <td className="py-3 pr-4 text-zinc-500">
-                            {clientLabel(appointment.client_id)}
-                          </td>
-                          <td className="py-3 pr-4 text-zinc-500">
-                            {appointment.type ? TYPE_LABEL[appointment.type] : "-"}
-                          </td>
-                          <td className="py-3 pr-4 text-zinc-500">
-                            {technicianLabel(appointment.assigned_to)}
-                          </td>
-                          <td className="py-3 pr-4">
-                            <span
-                              className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[appointment.status ?? "planifie"]}`}
-                            >
-                              {appointment.status ? STATUS_LABEL[appointment.status] : "-"}
-                            </span>
-                          </td>
-                          <td className="py-3">
-                            <Button
-                              type="button"
-                              variant="outline"
-                              size="sm"
-                              onClick={() =>
-                                updateStatus(
-                                  appointment,
-                                  appointment.status === "termine" ? "planifie" : "termine"
-                                )
-                              }
-                            >
-                              {appointment.status === "termine" ? "Rouvrir" : "Marquer terminé"}
-                            </Button>
-                          </td>
-                        </tr>
-                      ))}
-                  </tbody>
-                </table>
-              </div>
-            )}
-          </CardContent>
-        </Card>
+        <div className="mt-6">
+          <h3 className="text-sm font-semibold text-zinc-900 mb-3">Rendez-vous du mois</h3>
+          {filteredAppointments.length === 0 ? (
+            <p className="text-sm text-zinc-500">Aucun rendez-vous.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="border-b border-zinc-200 text-left text-zinc-500">
+                    <th className="py-3 pr-4 font-medium">Date</th>
+                    <th className="py-3 pr-4 font-medium">Titre</th>
+                    <th className="py-3 pr-4 font-medium">Client</th>
+                    <th className="py-3 pr-4 font-medium">Type</th>
+                    <th className="py-3 pr-4 font-medium">Technicien</th>
+                    <th className="py-3 pr-4 font-medium">Statut</th>
+                    <th className="py-3 font-medium">Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[...filteredAppointments]
+                    .sort((a, b) => a.start_at.localeCompare(b.start_at))
+                    .map((appointment) => (
+                      <tr
+                        key={appointment.id}
+                        className="border-b border-zinc-100 last:border-0"
+                      >
+                        <td className="py-3 pr-4 text-zinc-500">
+                          {new Date(appointment.start_at).toLocaleString("fr-FR", {
+                            day: "2-digit",
+                            month: "2-digit",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                        </td>
+                        <td className="py-3 pr-4 font-medium text-zinc-900">
+                          {appointment.title}
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-500">
+                          {clientLabel(appointment.client_id)}
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-500">
+                          {appointment.type ? TYPE_LABEL[appointment.type] : "-"}
+                        </td>
+                        <td className="py-3 pr-4 text-zinc-500">
+                          {technicianLabel(appointment.assigned_to)}
+                        </td>
+                        <td className="py-3 pr-4">
+                          <span
+                            className={`inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_BADGE[appointment.status ?? "planifie"]}`}
+                          >
+                            {appointment.status ? STATUS_LABEL[appointment.status] : "-"}
+                          </span>
+                        </td>
+                        <td className="py-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() =>
+                              updateStatus(
+                                appointment,
+                                appointment.status === "termine" ? "planifie" : "termine"
+                              )
+                            }
+                          >
+                            {appointment.status === "termine" ? "Rouvrir" : "Marquer terminé"}
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
 
         <p className="text-xs text-zinc-400">
           Aujourd'hui : {todayLabel}. La détection automatique des conflits de planning et les
