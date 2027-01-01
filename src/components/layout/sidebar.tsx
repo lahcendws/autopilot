@@ -68,18 +68,29 @@ export function Sidebar({ open, onClose, collapsed, onToggleCollapse }: SidebarP
         )}
         aria-label="Navigation principale"
       >
-        <div className="flex h-16 items-center px-6">
-          <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight text-white text-lg" onClick={onClose}>
-            <div className="grid grid-cols-2 gap-0.5">
-              <div className="size-2 rounded-[2px] bg-[#00c5cb]" />
-              <div className="size-2 rounded-[2px] bg-[#00c5cb]" />
-              <div className="size-2 rounded-[2px] bg-[#00c5cb]" />
-              <div className="size-2 rounded-[2px] bg-[#00c5cb]" />
-            </div>
-            {!collapsed && <span>QLYO</span>}
-          </Link>
-        </div>
+        
+<div className="flex h-16 items-center px-6">
+  <Link
+    href="/"
+    className="flex items-center gap-2.5 font-bold tracking-tight text-white text-lg"
+    onClick={onClose}
+  >
+    <div className="flex-shrink-0">
+      <svg
+        width="42"
+        height="24"
+        viewBox="0 0 200 116.25"
+        aria-hidden="true"
+      >
+        <use href="/autopilot-logo.svg#autopilot-logo" />
+      </svg>
+    </div>
 
+    <span className="hidden sm:block">
+      {!collapsed && 'AutoPilot'}
+    </span>
+  </Link>
+</div>
         <nav className="flex-1 overflow-y-auto px-3 py-2 mt-2">
           <ul className="space-y-1">
             {NAV_ITEMS.map((item) => {

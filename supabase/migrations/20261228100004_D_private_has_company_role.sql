@@ -1,4 +1,4 @@
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Adapt private.has_company_role to use JOIN with users.id instead of direct auth.uid() comparison.
 -- SECURITY DEFINER function adapted for Model A (distinct identifiers).
 

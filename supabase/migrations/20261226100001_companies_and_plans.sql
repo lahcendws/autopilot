@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 001 — companies and plans
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Table companies (table mère, multi-tenant)
 CREATE TABLE IF NOT EXISTS companies (

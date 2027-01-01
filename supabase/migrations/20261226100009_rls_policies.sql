@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 009 — politiques RLS
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- NOTE : toutes les policies d'écriture utilisent now
 -- private.has_company_role(company_id, ARRAY[...]) qui vérifie à la fois
 -- l'appartenance à l'entreprise ET le rôle (owner/admin/member). Seules les

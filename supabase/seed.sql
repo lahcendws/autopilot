@@ -1,5 +1,5 @@
 -- DRAFT SEED — jeu de données représentatif pour le tableau de bord
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo en production.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot en production.
 -- Ce script peuple la base avec des données de démonstration cohérentes avec le schéma
 -- migrations 001-010. Les UUID sont fixes pour rendre le jeu reproductible.
 
@@ -31,19 +31,19 @@ INSERT INTO companies (
   vat_exemption, booking_enabled, created_by_user_id
 ) VALUES (
   'c1111111-1111-1111-1111-111111111111',
-  'QLYO Detail Auto',
-  'QLYO Detail Auto SAS',
+  'AutoPilot Detail',
+  'AutoPilot Detail SAS',
   'SAS',
   '71990529106649',
   'FR12719905291',
-  'contact@qlyo-detail.fr',
+  'contact@autopilot.fr',
   '0612345678',
   '12 rue de la Pasteque',
   '75000',
   'Paris',
-  'https://qlyo-detail.fr',
+  'https://autopilot.fr',
   'FR7612345678901234567890123',
-  'QLYOFRPP',
+  'FRAPP',
   'active', 'starter', 10, NULL,
   FALSE, TRUE, NULL
 );
@@ -68,10 +68,10 @@ INSERT INTO subscriptions (
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 0. Supabase Auth users — NON insérés ici.
 --    GoTrue ne reconnaît pas les inserts SQL directs dans auth.users.
---    Créer les comptes via http://localhost:3000/signup (ex: test@qlyo-detail.fr / password123)
+--    Créer les comptes via http://localhost:3000/signup (ex: test@autopilot.fr / password123)
 --    ou via l'API Supabase Auth. Les emails de démo attendus :
---    proprietaire@qlyo-detail.fr, admin@qlyo-detail.fr,
---    technicien@qlyo-detail.fr, observateur@qlyo-detail.fr
+--    proprietaire@autopilot.fr, admin@autopilot.fr,
+--    technicien@autopilot.fr, observateur@autopilot.fr
 -- ─────────────────────────────────────────────────────────────────────────────
 
 -- ─────────────────────────────────────────────────────────────────────────────
@@ -82,10 +82,10 @@ INSERT INTO subscriptions (
 -- INSERT INTO users (
 --   id, auth_user_id, company_id, email, phone, full_name, role, active, last_login
 -- ) VALUES
---   ('b1111111-2222-2222-2222-222222222222', 'b1111111-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'proprietaire@qlyo-detail.fr', '0612345678', 'Jean Dupont', 'owner', TRUE, '2026-12-29T08:00:00Z'),
---   ('c2222222-2222-2222-2222-222222222222', 'c2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'admin@qlyo-detail.fr', '0612345679', 'Sophie Martin', 'admin', TRUE, '2026-12-29T07:30:00Z'),
---   ('d2222222-2222-2222-2222-222222222222', 'd2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'technicien@qlyo-detail.fr', '0612345680', 'Lucas Bernard', 'member', TRUE, '2026-12-29T07:45:00Z'),
---   ('e2222222-2222-2222-2222-222222222222', 'e2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'observateur@qlyo-detail.fr', NULL, 'Claire Petit', 'viewer', TRUE, NULL);
+--   ('b1111111-2222-2222-2222-222222222222', 'b1111111-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'proprietaire@autopilot.fr', '0612345678', 'Jean Dupont', 'owner', TRUE, '2026-12-29T08:00:00Z'),
+--   ('c2222222-2222-2222-2222-222222222222', 'c2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'admin@autopilot.fr', '0612345679', 'Sophie Martin', 'admin', TRUE, '2026-12-29T07:30:00Z'),
+--   ('d2222222-2222-2222-2222-222222222222', 'd2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'technicien@autopilot.fr', '0612345680', 'Lucas Bernard', 'member', TRUE, '2026-12-29T07:45:00Z'),
+--   ('e2222222-2222-2222-2222-222222222222', 'e2222222-2222-2222-2222-222222222222', 'c1111111-1111-1111-1111-111111111111', 'observateur@autopilot.fr', NULL, 'Claire Petit', 'viewer', TRUE, NULL);
 
 -- ─────────────────────────────────────────────────────────────────────────────
 -- 4. Membres de l'entreprise

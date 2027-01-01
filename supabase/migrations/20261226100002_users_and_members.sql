@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 002 — users, company_members, company_invitations
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Table utilisateurs (lien avec Supabase Auth via auth_user_id)
 CREATE TABLE IF NOT EXISTS users (

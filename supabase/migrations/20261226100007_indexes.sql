@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 007 — index
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Index de performance multi-tenant sur chaque table transactionnelle (company_id)
 CREATE INDEX IF NOT EXISTS idx_clients_company_id ON clients(company_id);

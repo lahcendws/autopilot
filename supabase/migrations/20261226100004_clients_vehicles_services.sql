@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 004 — clients, vehicles, services, service_price_tiers
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Table clients (définition unique — pas de duplication)
 CREATE TABLE IF NOT EXISTS clients (

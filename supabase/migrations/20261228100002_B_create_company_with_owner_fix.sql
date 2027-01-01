@@ -1,4 +1,4 @@
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Fix create_company_with_owner to use users.id (v_user_row_id) instead of auth.uid() (v_uid)
 -- for company_members.user_id, matching the Model A convention and ensuring RLS correctness.
 

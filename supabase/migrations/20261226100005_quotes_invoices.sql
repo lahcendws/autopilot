@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 005 — quotes, quote_items, invoices, invoice_items, billing_dispatches
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Table devis
 CREATE TABLE IF NOT EXISTS quotes (

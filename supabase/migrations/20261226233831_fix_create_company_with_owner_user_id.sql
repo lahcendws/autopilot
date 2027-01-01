@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 20261226233831 — owner function user_id convention fix
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Ensure company_members.user_id matches auth.uid() convention for RLS correctness.
 -- Reads: public.companies, public.users, public.company_members (all in one transaction).
 -- Writes: INSERT into company_members with user_id = auth_uid (not users.id).

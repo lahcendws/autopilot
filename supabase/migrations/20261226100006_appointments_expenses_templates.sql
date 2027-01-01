@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 006 — appointments, expenses, message_templates
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Table rendez-vous / interventions
 CREATE TABLE IF NOT EXISTS appointments (

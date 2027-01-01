@@ -1,4 +1,4 @@
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Replace all RLS policies that compare auth.uid() directly with company_members.user_id.
 -- Under Model A: company_members.user_id = users.id (internal UUID), while auth.uid() = auth.users id.
 -- Dependencies: migration C (private.current_user_internal_id()), migration D (private.company_role(), private.has_company_role()).

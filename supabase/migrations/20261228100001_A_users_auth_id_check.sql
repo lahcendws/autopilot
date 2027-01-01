@@ -1,4 +1,4 @@
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Constrain users.auth_user_id (NOT NULL + FK to auth.users(id)) so RLS works under Model A.
 -- Model A: users.id and users.auth_user_id are distinct identifiers by design — they are never equated.
 

@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 008 — fonctions et triggers
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 
 -- Schéma private pour les fonctions auxiliaires (hors portée PostgREST)
 CREATE SCHEMA IF NOT EXISTS private;

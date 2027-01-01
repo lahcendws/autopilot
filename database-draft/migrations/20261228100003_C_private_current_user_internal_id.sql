@@ -1,4 +1,4 @@
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- Purpose: Securely retrieve users.id from auth.uid() for RLS policies.
 -- SECURITY DEFINER function owned by a role with RLS bypass privileges.
 -- Returns users.id for the current authenticated user.

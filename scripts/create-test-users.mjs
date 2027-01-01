@@ -1,5 +1,5 @@
 /**
- * Crée (ou répare) les utilisateurs de test de l'application Qlyo via l'API d'administration Supabase,
+ * Crée (ou répare) les utilisateurs de test de l'application AutoPilot via l'API d'administration Supabase,
  * puis vérifie que chacun peut se connecter (signInWithPassword).
  *
  * LOCAL UNIQUEMENT : refuse de s'exécuter si l'URL n'est pas 127.0.0.1 / localhost.
@@ -65,10 +65,10 @@ const client = createClient(url, anonKey, { auth: { persistSession: false, autoR
 const PASSWORD = process.env.TEST_PASSWORD ?? 'password123'
 const COMPANY_ID = 'c1111111-1111-1111-1111-111111111111'
 const USERS = [
-  { id: 'b1111111-2222-2222-2222-222222222222', email: 'proprietaire@qlyo-detail.fr', first: 'Jean', last: 'Dupont', role: 'owner' },
-  { id: 'c2222222-2222-2222-2222-222222222222', email: 'admin@qlyo-detail.fr', first: 'Sophie', last: 'Martin', role: 'admin' },
-  { id: 'd2222222-2222-2222-2222-222222222222', email: 'technicien@qlyo-detail.fr', first: 'Lucas', last: 'Bernard', role: 'member' },
-  { id: 'e2222222-2222-2222-2222-222222222222', email: 'observateur@qlyo-detail.fr', first: 'Claire', last: 'Petit', role: 'viewer' },
+  { id: 'b1111111-2222-2222-2222-222222222222', email: 'proprietaire@AutoPilot-detail.fr', first: 'Jean', last: 'Dupont', role: 'owner' },
+  { id: 'c2222222-2222-2222-2222-222222222222', email: 'admin@AutoPilot-detail.fr', first: 'Sophie', last: 'Martin', role: 'admin' },
+  { id: 'd2222222-2222-2222-2222-222222222222', email: 'technicien@AutoPilot-detail.fr', first: 'Lucas', last: 'Bernard', role: 'member' },
+  { id: 'e2222222-2222-2222-2222-222222222222', email: 'observateur@AutoPilot-detail.fr', first: 'Claire', last: 'Petit', role: 'viewer' },
 ]
 
 function explain(err) {
@@ -154,8 +154,8 @@ async function ensureCompany() {
     .from('companies')
     .upsert({
       id: COMPANY_ID,
-      name: 'QLYO Detail Auto',
-      email: 'contact@qlyo-detail.fr',
+      name: 'AutoPilot Detail Auto',
+      email: 'contact@AutoPilot-detail.fr',
       subscription_status: 'active',
       plan_code: 'starter',
       seats_limit: 10,

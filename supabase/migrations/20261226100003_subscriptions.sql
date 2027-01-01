@@ -1,5 +1,5 @@
 -- DRAFT MIGRATION 003 — subscriptions
--- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou Qlyo.
+-- ⚠️ BROUILLON : ne doit JAMAIS être exécuté sur une base Supabase ou AutoPilot.
 -- NOTE : les CHECK avec sous-requêtes (invalides en PostgreSQL) sont remplacés
 -- par la trigger check_subscription_limits() définie dans la migration 008.
 

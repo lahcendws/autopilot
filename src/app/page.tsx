@@ -383,8 +383,8 @@ const [appointments, setAppointments] = useState<DashboardAppointment[]>([])
             <p className="mt-4 text-center text-xs text-zinc-500">
               Comptes de démo :{" "}
               <span className="font-medium text-zinc-700">
-                propriétaire@qlyo-detail.fr / admin@qlyo-detail.fr /
-                technicien@qlyo-detail.fr / observateur@qlyo-detail.fr
+                propriétaire@AutoPilot-detail.fr / admin@AutoPilot-detail.fr /
+                technicien@AutoPilot-detail.fr / observateur@AutoPilot-detail.fr
               </span>
             </p>
           </div>
