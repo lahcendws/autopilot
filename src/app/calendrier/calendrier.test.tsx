@@ -5,7 +5,7 @@
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest'
 import { render, screen, waitFor } from '@testing-library/react'
 import { createClient } from '@/lib/supabase/client'
-import { CalendrierPage } from './page'
+import CalendrierPage from './page'
 import userEvent from '@testing-library/user-event'
 
 describe('Calendrier Page - TDD Workflow', () => {

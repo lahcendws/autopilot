@@ -168,7 +168,7 @@ export default function CalendrierPage() {
           }
         } else if (sessionEmail) {
           setDataError("Utilisateur non trouvé dans public.users - sélection manuelle requise")
-          toast({ title: "Attention", description: "Compte non trouvé dans public.users - sélectionnez une compagnie manuellement", variant: "warning" })
+          toast({ title: "Attention", description: "Compte non trouvé dans public.users - sélectionnez une compagnie manuellement" })
           console.error("User not found in public.users. Session email:", sessionEmail, "DB emails:", usersResult.data?.map(u => u.email))
           if (companiesResult.data?.length && !selectedCompany) {
             setSelectedCompany(companiesResult.data[0].id)
@@ -317,7 +317,7 @@ export default function CalendrierPage() {
     setSaving(false)
 
     if (error) {
-      const errorMessage = error.message || error.description || "Erreur inconnue lors de l'enregistrement"
+      const errorMessage = error.message || "Erreur inconnue lors de l'enregistrement"
       toast({ title: "Enregistrement impossible", description: errorMessage, variant: "error" })
       console.error("Erreur insert appointment:", error)
       return
@@ -750,3 +750,4 @@ export default function CalendrierPage() {
       </div>
     </AppShell>
   )
+}
